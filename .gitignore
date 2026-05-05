@@ -1,0 +1,12 @@
+.runtime/
+logs/
+local-generated/
+node_modules/
+.env
+*.local
+*.log
+*.pid
+workspaces.json
+local.env
+token*
+*.secret
