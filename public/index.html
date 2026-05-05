@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Codex Remote</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div id="drawerBackdrop" class="drawer-backdrop hidden"></div>
+  <div id="sheetBackdrop" class="modal-backdrop hidden"></div>
+  <div id="browserBackdrop" class="modal-backdrop hidden"></div>
+
+  <div id="appShell" class="app-shell">
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-top">
+        <div>
+          <div class="sidebar-title">工作区</div>
+          <div id="workspacePath" class="sidebar-subtitle">未连接</div>
+        </div>
+        <button id="closeSidebar" class="sidebar-close" aria-label="关闭侧栏">
+          <span></span>
+        </button>
+      </div>
+
+      <div class="sidebar-actions">
+        <button id="sidebarBrowse" class="side-primary">新项目</button>
+        <button id="newThread" class="side-secondary">新对话</button>
+      </div>
+
+      <section class="side-section">
+        <div class="side-head">
+          <span>工作目录</span>
+          <span id="workspaceCount" class="count-badge">0</span>
+        </div>
+        <div id="workspaceList" class="workspace-list"></div>
+      </section>
+
+      <section class="side-section grow">
+        <div class="side-head">
+          <span>对话</span>
+          <span id="threadCount" class="count-badge">0</span>
+        </div>
+        <div id="threadList" class="thread-list"></div>
+      </section>
+    </aside>
+
+    <main class="chat-shell">
+      <header class="mobile-header">
+        <button id="toggleSidebar" class="hamburger" aria-label="打开侧栏">
+          <span></span><span></span><span></span>
+        </button>
+        <div class="header-title">
+          <div id="threadTitle" class="project-title">Codex Remote</div>
+          <div class="connection-line"><span class="wifi-dot"></span><span id="status">connecting</span></div>
+        </div>
+        <div class="header-actions">
+          <span id="runState" class="run-chip">idle</span>
+          <button id="interrupt" class="icon-button stop-button" title="停止">■</button>
+        </div>
+      </header>
+
+      <section id="executionState" class="execution-state idle">
+        <div>
+          <div id="executionStateTitle" class="execution-title">已就绪</div>
+          <div id="executionStateDetail" class="execution-detail">发送消息后显示当前执行阶段。</div>
+        </div>
+        <span id="executionStateBadge" class="execution-badge">idle</span>
+        <div class="execution-progress"><div id="executionProgressBar"></div></div>
+      </section>
+
+      <section id="messages" class="message-stream"></section>
+      <input id="scrollSlider" class="scroll-slider" type="range" min="0" max="0" value="0" aria-label="快速滚动聊天">
+
+      <footer class="composer-shell">
+        <div class="composer-box">
+          <textarea id="prompt" rows="2" placeholder="给 Codex 发送消息"></textarea>
+          <div class="composer-toolbar">
+            <button id="modelButton" class="tool-pill">模型</button>
+            <button id="effortButton" class="tool-pill">强度</button>
+            <button id="uploadButton" class="tool-pill compact">文件</button>
+            <button id="inspectToggle" class="tool-pill compact">工具</button>
+            <button id="send" class="send-button" title="发送">↑</button>
+            <input id="fileInput" class="hidden" type="file" multiple>
+          </div>
+        </div>
+      </footer>
+    </main>
+
+    <aside id="inspector" class="inspector">
+      <div class="inspector-header">
+        <div>
+          <div class="inspector-title">工具</div>
+          <div id="currentThreadMeta" class="inspector-subtitle">未选择对话</div>
+        </div>
+        <button id="closeInspector" class="icon-button mobile-only close-tool" aria-label="关闭工具面板">
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+
+      <section class="tool-card">
+        <div class="side-head">
+          <span>Approval</span>
+          <span id="approvalCount" class="count-badge">0</span>
+        </div>
+        <div id="approvalList" class="approval-list empty">无待处理请求</div>
+      </section>
+
+      <div class="inspector-tabs">
+        <button class="tab active" data-tab="diff">Diff</button>
+        <button class="tab" data-tab="commands">命令</button>
+        <button class="tab" data-tab="events">事件</button>
+      </div>
+      <section id="diff" class="inspector-panel active"><pre id="diffText"></pre></section>
+      <section id="commands" class="inspector-panel"><div id="commandList"></div></section>
+      <section id="events" class="inspector-panel"><pre id="eventLog"></pre></section>
+    </aside>
+  </div>
+
+  <section id="settingsSheet" class="settings-sheet hidden">
+    <div class="sheet-grabber"></div>
+    <div id="modelPanel" class="sheet-panel">
+      <div class="sheet-title">模型</div>
+      <select id="modelSelect" class="sheet-select"></select>
+      <button class="sheet-option model-quick" data-model="gpt-5.4">gpt-5.4</button>
+      <button class="sheet-option model-quick" data-model="gpt-5.5">GPT-5.5</button>
+      <button class="sheet-option model-quick" data-model="gpt-5.4-mini">GPT-5.4-Mini</button>
+    </div>
+    <div id="effortPanel" class="sheet-panel">
+      <div class="sheet-title">推理强度</div>
+      <button class="sheet-option effort-option" data-effort="low">低</button>
+      <button class="sheet-option effort-option" data-effort="medium">中</button>
+      <button class="sheet-option effort-option" data-effort="high">高</button>
+      <button class="sheet-option effort-option" data-effort="xhigh">超高</button>
+    </div>
+    <button id="applyModelEffort" class="sheet-action primary full-width">应用</button>
+    <button id="closeSheet" class="sheet-close">关闭</button>
+    <select id="effortSelect" class="hidden">
+      <option value="">默认</option>
+      <option value="none">无</option>
+      <option value="minimal">极低</option>
+      <option value="low">低</option>
+      <option value="medium">中</option>
+      <option value="high">高</option>
+      <option value="xhigh">超高</option>
+    </select>
+    <input id="cwdInput" class="hidden" spellcheck="false">
+  </section>
+
+  <section id="browserModal" class="browser-modal hidden">
+    <div class="browser-head">
+      <div>
+        <div class="browser-title">新项目</div>
+        <div id="browserPath" class="browser-path">-</div>
+      </div>
+      <button id="closeBrowser" class="icon-button">×</button>
+    </div>
+    <div class="browser-actions">
+      <button id="browserUp" class="mini-button">上一级</button>
+      <button id="browserUseCurrent" class="mini-button primary">使用当前目录</button>
+      <button id="browserAddCurrent" class="mini-button">仅添加</button>
+    </div>
+    <div class="mkdir-row">
+      <input id="newFolderName" class="sheet-input" type="text" placeholder="新建文件夹名称">
+      <button id="createFolder" class="mini-button primary">新建文件夹</button>
+    </div>
+    <div id="browserRoots" class="browser-roots"></div>
+    <div id="browserEntries" class="browser-list"></div>
+  </section>
+
+  <script src="/app.js"></script>
+</body>
+</html>

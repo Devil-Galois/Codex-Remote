@@ -1,87 +1,109 @@
-# Codex Remote Setup Guide
+# Codex Remote
 
-一个面向 Windows + Tailscale + Codex App / Codex CLI 的本机远程控制配置教程。
+A Tailscale-only mobile web UI for controlling a local Windows Codex App / Codex CLI session.
 
-目标是让手机浏览器通过 Tailscale 访问 Windows 电脑上的本地 Codex Web UI，例如：
+This project is designed for a private tailnet, not for public Internet exposure. It starts a local Node.js web server, launches or connects to `codex app-server`, and provides a browser UI for prompts, streamed output, approvals, command logs, diffs, workspaces, threads, and file upload.
 
-```text
-http://<WINDOWS_TAILSCALE_IP>:3147
-```
+## Features
 
-这个仓库只提供通用教程和辅助脚本，不包含任何个人路径、Tailscale IP、访问 token、日志、Codex 配置或凭据文件。
+- Mobile-first Codex-style chat UI.
+- Password/token protected access.
+- Tailscale-only binding by default.
+- Prompt input and streamed response display.
+- Approval accept/reject/cancel UI.
+- Command log, event log, and diff views.
+- Workspace and thread switching.
+- Local directory browsing and folder creation.
+- File upload from mobile browser into the selected working directory.
 
-## 适用场景
+## Requirements
 
-- Windows 电脑已经安装 Codex App 或 Codex CLI。
-- Windows 和手机都加入同一个 Tailscale tailnet。
-- 只希望通过 Tailscale 访问，不希望公网暴露。
-- 希望用手机浏览器发送 prompt、查看输出、approval、命令日志和 diff。
+- Windows 10/11.
+- Codex App or Codex CLI with `codex app-server` support.
+- Node.js 20 or newer.
+- npm.
+- Git.
+- Tailscale on both Windows and the phone.
 
-## 快速开始
+## Quick Start
 
-1. 克隆仓库：
+Clone this repository:
 
 ```powershell
 git clone https://github.com/<YOUR_NAME>/Codex-Remote.git
 cd Codex-Remote
 ```
 
-2. 检查环境：
+Check the local environment:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\scripts\check-env.ps1
 ```
 
-3. 生成本地启动模板：
+Install dependencies. This project currently uses only Node.js built-in modules, so this is mostly a metadata check:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\scripts\setup-local.ps1
+npm install
 ```
 
-4. 按脚本输出修改生成的本地配置，然后启动你的 Codex Remote Web UI。
-
-## 必须检查的命令
+Set an access token for the current PowerShell session:
 
 ```powershell
-codex --version
-codex app-server --help
-node -v
-npm -v
-git --version
-tailscale status
+$env:CODEX_REMOTE_TOKEN = "<LONG_RANDOM_TOKEN>"
+```
+
+Find the Windows Tailscale IPv4 address:
+
+```powershell
 tailscale ip -4
 ```
 
-如果 `tailscale ip -4` 输出类似：
+Start the server:
 
-```text
-<WINDOWS_TAILSCALE_IP>
+```powershell
+.\start.ps1 -BindHost "<WINDOWS_TAILSCALE_IP>" -WorkDir "<ABSOLUTE_PROJECT_DIRECTORY>"
 ```
 
-手机浏览器访问：
+Open this URL on the phone browser while Tailscale is connected:
 
 ```text
 http://<WINDOWS_TAILSCALE_IP>:3147
 ```
 
-## 安全原则
+Use the token from `CODEX_REMOTE_TOKEN` to log in.
 
-- 不要绑定 `0.0.0.0`。
-- 不要绑定局域网 IP 或公网 IP。
-- 推荐只绑定 Windows 的 Tailscale IPv4 地址。
-- 必须设置访问 token，且长度至少 12 位，建议 20 位以上。
-- 不要把 token 写入 Git。
-- 不要提交 `.runtime/`、`logs/`、`.env`、`local.env`。
-- 不要修改 `~/.ssh`、`~/.codex`、Windows Credential Manager 或任何凭据文件。
+## Stop
 
-## 推荐目录结构
+```powershell
+.\stop.ps1
+```
+
+## Status
+
+```powershell
+.\status.ps1 -BindHost "<WINDOWS_TAILSCALE_IP>"
+```
+
+## Security Rules
+
+- Do not bind to `0.0.0.0`.
+- Do not bind to a LAN IP or public IP.
+- Use the Windows Tailscale IPv4 address from `tailscale ip -4`.
+- Always set a long random access token.
+- Do not commit `.runtime/`, `logs/`, `.env`, `local.env`, token files, or credentials.
+- This project must not modify `~/.ssh`, `~/.codex`, Windows Credential Manager, or any token file.
+
+## Repository Layout
 
 ```text
 Codex-Remote/
-  README.md
-  SECURITY.md
-  docs/
-    windows-tailscale-codex.md
+  server.js
+  package.json
+  public/
+    index.html
+    login.html
+    app.js
+    styles.css
   scripts/
     check-env.ps1
     setup-local.ps1
@@ -90,17 +112,21 @@ Codex-Remote/
     stop.example.ps1
     status.example.ps1
     env.example
+  docs/
+    windows-tailscale-codex.md
+  start.ps1
+  stop.ps1
+  status.ps1
+  SECURITY.md
 ```
 
-## 当前不包含什么
+## Detailed Guide
 
-- 不包含你的个人 Codex 会话。
-- 不包含你的 Tailscale IP。
-- 不包含你的访问 token。
-- 不包含你的 Windows 用户名。
-- 不包含你的项目目录路径。
-- 不包含任何日志、运行时状态或 credentials。
+See [docs/windows-tailscale-codex.md](docs/windows-tailscale-codex.md).
 
-## 详细教程
+## Current Limitations
 
-见 [docs/windows-tailscale-codex.md](docs/windows-tailscale-codex.md)。
+- This is not remote desktop, SSH, or a messaging bot.
+- It depends on the local Codex `app-server` protocol, which may change between Codex versions.
+- Browser directory selection is implemented by server-side path browsing, not by native Windows Explorer UI.
+- Phone file upload stores files in the selected working directory and refuses overwriting existing files.

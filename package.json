@@ -1,0 +1,14 @@
+{
+  "name": "codex-remote",
+  "version": "0.1.0",
+  "private": false,
+  "description": "Tailscale-only mobile web UI for controlling a local Codex app-server session on Windows.",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js",
+    "check": "powershell -ExecutionPolicy Bypass -File ./scripts/check-env.ps1"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

@@ -37,5 +37,3 @@ $env:CODEX_REASONING_EFFORT = $ReasoningEffort
 Write-Host "Start your local Codex Remote server with these environment variables."
 Write-Host "URL: http://$BindHost`:$Port"
 Write-Host "WorkDir: $env:CODEX_CWD"
-Write-Host ""
-Write-Host "This template intentionally does not include application source code."
